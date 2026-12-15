@@ -22,6 +22,38 @@ The API runs on a free server that sleeps when idle, so the first request can ta
 
 Stack: Next.js 16, React 19 and Tailwind CSS 4 on the frontend; FastAPI, SQLite and ChromaDB on the backend.
 
+## Screenshots
+
+**1. Story input**
+
+![Story idea, genre, language and tone](docs/screenshots/input.png)
+
+**2. Screenplay and AD analysis**
+
+![Screenplay beside pacing, balance and tension scores](docs/screenshots/analysis.png)
+
+**3. Hindi dialogue translation**
+
+![Dialogue translated to Hindi with scene headings kept in English](docs/screenshots/multilingual.png)
+
+**4. Estimated CBFC rating**
+
+![Estimated rating with a content breakdown](docs/screenshots/cbfc.png)
+
+## Pipeline
+
+```mermaid
+flowchart TD
+    A[Story idea, genre, language, tone] --> B[Retrieve closest reference scene<br/>ChromaDB, all-MiniLM-L6-v2]
+    B --> C[Write five-scene screenplay<br/>Groq]
+    C --> D[Extract characters<br/>Groq JSON mode]
+    C --> E[AD analysis<br/>Groq JSON mode]
+    C --> F[Moodboards<br/>Pollinations.ai]
+    C -. on request .-> G[Translate dialogue<br/>Sarvam, Groq fallback]
+    C -. on request .-> H[CBFC estimate<br/>keyword rules]
+    C -. on request .-> I[Export PDF, DOCX, TXT]
+```
+
 ## Architecture
 
 ```mermaid
