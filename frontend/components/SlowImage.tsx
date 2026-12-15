@@ -5,11 +5,18 @@ import { useEffect, useState } from "react";
 // The free image service allows one image every 45 seconds per network,
 // so a refused image is asked for again after a pause.
 const RETRY_MS = 47_000;
-const MAX_TRIES = 6;
+// Each pause lets about one image through, so this must exceed the number of
+// images queued at once (portraits plus moodboards).
+const MAX_TRIES = 20;
 
-type Props = { src: string; alt: string; className?: string };
+type Props = {
+  src: string;
+  alt: string;
+  className?: string;
+  onLoaded?: (url: string) => void;
+};
 
-export default function SlowImage({ src, alt, className = "" }: Props) {
+export default function SlowImage({ src, alt, className = "", onLoaded }: Props) {
   const [attempt, setAttempt] = useState(0);
   const [state, setState] = useState<"loading" | "loaded" | "waiting">("loading");
 
@@ -22,6 +29,7 @@ export default function SlowImage({ src, alt, className = "" }: Props) {
     return () => clearTimeout(timer);
   }, [state, attempt]);
 
+  const url = attempt ? `${src}&try=${attempt}` : src;
   const gaveUp = !src || (state === "waiting" && attempt >= MAX_TRIES - 1);
 
   return (
@@ -37,10 +45,13 @@ export default function SlowImage({ src, alt, className = "" }: Props) {
         // eslint-disable-next-line @next/next/no-img-element
         <img
           key={attempt}
-          src={attempt ? `${src}&try=${attempt}` : src}
+          src={url}
           alt={alt}
           className={`${className} ${state === "loaded" ? "opacity-100" : "opacity-0"}`}
-          onLoad={() => setState("loaded")}
+          onLoad={() => {
+            setState("loaded");
+            onLoaded?.(url);
+          }}
           onError={() => setState("waiting")}
         />
       )}

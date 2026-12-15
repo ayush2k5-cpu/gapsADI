@@ -21,7 +21,7 @@ const GENRES = [
   { label: "Comedy",    color: "#f1e194" },
   { label: "Horror",    color: "#5b0e14" },
 ];
-const LANGUAGES = ["English", "Hindi", "Tamil", "Telugu", "Bengali"];
+const LANGUAGES = ["English", "Hindi", "Tamil", "Telugu", "Bengali", "Kannada", "Marathi"];
 
 // ─── Clapperboard SVG ──────────────────────────────────────────────
 function ClapperboardSVG({ armControls }: { armControls: ReturnType<typeof useAnimationControls> }) {
@@ -174,6 +174,9 @@ export default function GeneratePage() {
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [isLaunching, setIsLaunching] = useState(false);
 
+  // Backend accepts 10-400 characters
+  const ready = idea.trim().length >= 10;
+
   // Arm open on mount, snaps closed, rests slightly open
   const handleMountAnimation = async () => {
     // Start open
@@ -191,7 +194,7 @@ export default function GeneratePage() {
   };
 
   const handleGenerate = async () => {
-    if (!idea.trim() || isLaunching) return;
+    if (!ready || isLaunching) return;
     setIsLaunching(true);
 
     // Clap the arm shut
@@ -320,13 +323,18 @@ export default function GeneratePage() {
             onChange={(e) => setIdea(e.target.value)}
             placeholder="A retired cop in Mumbai discovers his daughter is leading a cartel..."
             rows={3}
+            maxLength={400}
+            aria-describedby="idea-hint"
             className="w-full bg-bg-surface border border-border-default text-text-primary font-screenplay text-[13px] resize-none outline-none p-4 placeholder:text-text-muted rounded-[4px] transition-colors focus:border-[#9B1515]"
             style={{ lineHeight: 1.7 }}
           />
           <div className="absolute bottom-3 right-3 font-ui text-[10px] text-text-muted">
-            {idea.length} chars
+            {idea.length}/400 chars
           </div>
         </div>
+        <p id="idea-hint" className="font-ui text-[10px] text-text-muted mt-1">
+          10 to 400 characters
+        </p>
 
         {/* Genre pills */}
         <div className="flex items-center gap-2 mt-4 flex-wrap">
@@ -402,18 +410,18 @@ export default function GeneratePage() {
         {/* CTA */}
         <motion.button
           onClick={handleGenerate}
-          disabled={!idea.trim() || isLaunching}
+          disabled={!ready || isLaunching}
           className="w-full h-[56px] mt-5 rounded-[4px] font-display text-[22px] tracking-widest transition-all duration-200 relative overflow-hidden"
           style={{
-            background: idea.trim() ? CRIMSON : "#1C1A18",
-            color: idea.trim() ? "#F5F5F5" : "#6B6560",
-            border: `1px solid ${idea.trim() ? CRIMSON : "#2D2B28"}`,
+            background: ready ? CRIMSON : "#1C1A18",
+            color: ready ? "#F5F5F5" : "#6B6560",
+            border: `1px solid ${ready ? CRIMSON : "#2D2B28"}`,
           }}
-          whileHover={idea.trim() ? { scale: 1.01, boxShadow: `0 0 32px ${CRIMSON}50` } : {}}
-          whileTap={idea.trim() ? { scale: 0.99 } : {}}
+          whileHover={ready ? { scale: 1.01, boxShadow: `0 0 32px ${CRIMSON}50` } : {}}
+          whileTap={ready ? { scale: 0.99 } : {}}
         >
           {/* Subtle stripe shimmer inside button */}
-          {idea.trim() && (
+          {ready && (
             <motion.div
               className="absolute inset-0 pointer-events-none"
               style={{

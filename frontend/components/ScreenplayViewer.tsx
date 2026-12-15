@@ -1,7 +1,15 @@
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { motion } from "framer-motion";
 
 export default function ScreenplayViewer({ script, isTranslated = false }: { script: string; isTranslated?: boolean }) {
+    // Lets the export buttons in OutputNav send the translation that is on screen.
+    useEffect(() => {
+        if (!isTranslated) return;
+        const announce = (detail: string | null) => window.dispatchEvent(new CustomEvent("translation_shown", { detail }));
+        announce(script);
+        return () => { announce(null); };
+    }, [script, isTranslated]);
+
     // Simple heuristic parser for Fountain-lite/standard text screenplay layout
     const blocks = useMemo(() => {
         if (!script) return [];

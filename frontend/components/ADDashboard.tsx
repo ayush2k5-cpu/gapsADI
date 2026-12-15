@@ -3,6 +3,13 @@ import { AlertTriangle } from "lucide-react";
 import { AreaChart, Area, XAxis, YAxis, ResponsiveContainer } from "recharts";
 import { motion } from "framer-motion";
 
+// The backend's fallback for a failed analysis: 50 for every score, "medium" for every scene.
+export function isFallbackAnalysis(a: any): boolean {
+    return [a.health_score, a.pacing_score, a.balance_score, a.tension_score].every((s) => s === 50)
+        && !!a.tension_curve?.every((t: any) => t.score === 50)
+        && !!a.pacing_blocks?.every((p: any) => p.speed === "medium");
+}
+
 export default function ADDashboard({ analysis }: { analysis: any }) {
     const [hoveredScene, setHoveredScene] = useState<number | null>(null);
 
@@ -14,11 +21,15 @@ export default function ADDashboard({ analysis }: { analysis: any }) {
 
     if (!analysis) return null;
 
+    if (isFallbackAnalysis(analysis)) {
+        return <p className="font-ui text-[13px] text-text-muted">Analysis unavailable</p>;
+    }
+
     return (
         <div className="flex flex-col gap-[32px] font-ui">
 
             {/* Top Row: Health Score & Stats */}
-            <div className="flex items-center gap-[48px] p-[24px] bg-pair4-dark/5 rounded-[4px] border border-border-default">
+            <div className="flex flex-col md:flex-row items-center gap-[24px] md:gap-[48px] p-[16px] md:p-[24px] bg-pair4-dark/5 rounded-[4px] border border-border-default">
                 {/* Ring Chart Placeholder */}
                 <div className="relative w-[100px] h-[100px] flex items-center justify-center shrink-0">
                     <svg viewBox="0 0 100 100" className="w-[100px] h-[100px] absolute transform -rotate-90">
@@ -44,7 +55,7 @@ export default function ADDashboard({ analysis }: { analysis: any }) {
                 </div>
 
                 {/* Sub Scores */}
-                <div className="flex gap-[32px]">
+                <div className="flex gap-[20px] md:gap-[32px]">
                     <div className="flex flex-col items-center">
                         <span className="font-display text-[24px] text-brand-white">{analysis.pacing_score}</span>
                         <span className="text-[11px] text-text-muted mt-1 tracking-wider uppercase">PACING</span>
@@ -108,15 +119,15 @@ export default function ADDashboard({ analysis }: { analysis: any }) {
             {/* Character Heatmap */}
             <div>
                 <h3 className="text-[10px] text-text-muted uppercase tracking-[0.12em] mb-3">CHARACTER DISTRIBUTION</h3>
-                <div className="flex flex-col gap-1 w-[400px]">
-                    <div className="flex w-full ml-[80px]">
+                <div className="flex flex-col gap-1 w-full md:w-[400px]">
+                    <div className="flex md:w-full ml-[80px]">
                         {["ACT I", "ACT II", "ACT III"].map(a => (
                             <div key={a} className="flex-1 text-center font-ui text-[9px] text-text-muted">{a}</div>
                         ))}
                     </div>
                     {Object.entries(analysis.character_heatmap || {}).map(([char, acts]: [string, any]) => (
-                        <div key={char} className="flex w-full h-[24px] items-center gap-[4px]">
-                            <div className="w-[76px] font-screenplay text-[11px] text-text-primary text-right truncate overflow-hidden whitespace-nowrap">{char}</div>
+                        <div key={char} className="flex w-full h-[24px] items-stretch gap-[4px]">
+                            <div className="w-[76px] self-center font-screenplay text-[11px] text-text-primary text-right truncate overflow-hidden whitespace-nowrap">{char}</div>
                             <div className="flex-1 rounded-[8px]" style={{ backgroundColor: '#2872a1', opacity: acts.act1 / 100 }} />
                             <div className="flex-1 rounded-[8px]" style={{ backgroundColor: '#2872a1', opacity: acts.act2 / 100 }} />
                             <div className="flex-1 rounded-[8px]" style={{ backgroundColor: '#2872a1', opacity: acts.act3 / 100 }} />
@@ -150,10 +161,7 @@ export default function ADDashboard({ analysis }: { analysis: any }) {
                         <div key={i} className="flex items-start gap-4">
                             <AlertTriangle size={16} className="text-pair1-accent mt-0.5 shrink-0" />
                             <div>
-                                <p className="font-ui text-[13px] text-pair1-accent mb-3">{flag.issue}</p>
-                                <button className="bg-transparent border border-pair1-accent text-pair1-accent font-ui text-[12px] px-[14px] py-[6px] rounded-[4px] hover:bg-pair1-dark hover:brightness-110 transition-colors">
-                                    Refine Scenes {flag.scene_range}
-                                </button>
+                                <p className="font-ui text-[13px] text-pair1-accent">{flag.issue}</p>
                             </div>
                         </div>
                     ))}

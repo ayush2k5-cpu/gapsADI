@@ -10,6 +10,7 @@ import MoodboardTab from "@/components/MoodboardTab";
 import MultilingualTab from "@/components/MultilingualTab";
 import { exportScreenplay } from "@/lib/api";
 import CBFCTab from "@/components/CBFCTab";
+import { defaultProjectName } from "@/components/OutputNav";
 
 const TABS = ["AD INTELLIGENCE", "CHARACTERS", "MOODBOARD", "MULTILINGUAL", "CBFC RATING"];
 
@@ -43,6 +44,7 @@ export default function OutputScreen() {
         }
 
         setProjectData({ gen, analyzing, moods });
+        setProjectName(defaultProjectName());
     }, [router]);
 
     const handleExport = async (format: string) => {
@@ -75,25 +77,25 @@ export default function OutputScreen() {
     return (
         <div className="h-screen flex flex-col bg-bg-base overflow-hidden">
             {/* Top Bar */}
-            <header className="h-[56px] flex-shrink-0 bg-bg-surface border-b border-border-default flex items-center justify-between px-[24px]">
+            <header className="min-h-[56px] md:h-[56px] flex-shrink-0 bg-bg-surface border-b border-border-default flex flex-wrap md:flex-nowrap items-center justify-between gap-y-[8px] px-[16px] md:px-[24px] py-[8px] md:py-0">
                 {/* Left */}
-                <div className="w-[30%] flex items-center gap-[8px]">
+                <div className="md:w-[30%] flex items-center gap-[8px]">
                     <Clapperboard size={16} className="text-brand-white" />
                     <span className="font-display text-[16px] text-brand-white uppercase leading-none mt-1">GAPS-ADI</span>
                 </div>
 
                 {/* Center */}
-                <div className="w-[40%] flex items-center justify-center gap-[8px] group cursor-pointer relative top-0 flex-1">
+                <div className="order-last md:order-none w-full md:w-[40%] flex items-center justify-center gap-[8px] group cursor-pointer relative top-0 md:flex-1">
                     <input
                         value={projectName}
                         onChange={(e) => setProjectName(e.target.value)}
-                        className="font-ui text-[15px] text-text-primary bg-transparent text-center focus:outline-none w-[160px] cursor-pointer focus:cursor-text"
+                        className="font-ui text-[15px] text-text-primary bg-transparent text-center focus:outline-none w-full max-w-[260px] md:w-[160px] text-ellipsis cursor-pointer focus:cursor-text"
                     />
                     <Pencil size={16} className="text-text-muted opacity-0 group-hover:opacity-100 transition-opacity" />
                 </div>
 
                 {/* Right */}
-                <div className="w-[30%] flex flex-col items-end gap-[4px]">
+                <div className="md:w-[30%] flex flex-col items-end gap-[4px]">
                     {translatedScript && translatedLanguage && (
                         <span className="font-ui text-[10px] text-text-muted uppercase tracking-[0.08em]">
                             EXPORTING: {translatedLanguage}
@@ -108,7 +110,7 @@ export default function OutputScreen() {
                                 key={ext}
                                 onClick={() => handleExport(fmt)}
                                 disabled={!!exporting}
-                                className={`flex items-center gap-[6px] px-[16px] py-[10px] rounded-[4px] font-ui text-[12px] leading-none border transition-colors
+                                className={`flex items-center gap-[6px] px-[10px] md:px-[16px] py-[10px] rounded-[4px] font-ui text-[12px] leading-none border transition-colors
                                     ${isLoading
                                         ? "bg-brand-white text-brand-black border-brand-white cursor-wait animate-pulse"
                                         : "bg-bg-base border-brand-white text-brand-white hover:bg-brand-white hover:text-brand-black disabled:opacity-40"
@@ -132,9 +134,9 @@ export default function OutputScreen() {
             )}
 
             {/* Main Workspace */}
-            <div className="flex flex-1 overflow-hidden">
+            <div className="flex flex-col md:flex-row flex-1 overflow-y-auto md:overflow-hidden">
                 {/* Left Panel */}
-                <div className="w-[38%] border-r border-border-default flex flex-col bg-bg-base overflow-hidden">
+                <div className="w-full md:w-[38%] h-[60vh] md:h-auto shrink-0 md:shrink border-b md:border-b-0 md:border-r border-border-default flex flex-col bg-bg-base overflow-hidden">
                     {/* Panel Header */}
                     <div className="h-[48px] px-[24px] flex items-center gap-[12px] border-b border-border-default shrink-0">
                         <span className="font-ui text-[10px] text-text-muted uppercase tracking-[0.12em]">SCREENPLAY</span>
@@ -150,7 +152,7 @@ export default function OutputScreen() {
                 </div>
 
                 {/* Right Panel */}
-                <div className="w-[62%] flex flex-col bg-bg-base min-h-0">
+                <div className="w-full md:w-[62%] h-[80vh] md:h-auto shrink-0 md:shrink flex flex-col bg-bg-base min-h-0">
                     {/* Tab Navigation */}
                     <div className="h-[48px] relative border-b border-border-default flex shrink-0">
                         {/* Fades */}

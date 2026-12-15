@@ -67,10 +67,10 @@ describe("MultilingualTab", () => {
             language: "Hindi",
             note: "Culturally Generated — Not Translated",
             fallback: true,
-            error_message: "Translation engine unavailable — showing original screenplay",
         });
 
-        render(<MultilingualTab originalScript="INT. HOUSE - DAY" projectId="p1" />);
+        const onTranslated = vi.fn();
+        render(<MultilingualTab originalScript="INT. HOUSE - DAY" projectId="p1" onTranslated={onTranslated} />);
         await user.click(screen.getByRole("button", { name: "TRANSLATED" }));
 
         await waitFor(() =>
@@ -78,6 +78,12 @@ describe("MultilingualTab", () => {
                 screen.getByText("Translation engine unavailable — showing original screenplay")
             ).toBeInTheDocument()
         );
+        expect(screen.getByText(/INT\. HOUSE - DAY/)).toBeInTheDocument();
+        expect(onTranslated).not.toHaveBeenCalled();
+
+        // the fallback text is not cached as a translation: clicking again retries
+        await user.click(screen.getByRole("button", { name: "TRANSLATED" }));
+        expect(api.translateScreenplay).toHaveBeenCalledTimes(2);
     });
 
     it("shows an error banner when the translate request throws", async () => {
