@@ -14,7 +14,7 @@ The API runs on a free server that sleeps when idle, so the first request can ta
 | Screenplay (5 scenes) | LLM on Groq, with a retrieved reference scene added to the prompt |
 | Character profiles | LLM on Groq, with a regex fallback |
 | AD (assistant director) analysis: pacing, character balance, tension curve, flags | LLM on Groq in JSON mode; the health score is a weighted average computed in Python |
-| Dialogue translation (Hindi, Tamil, Telugu, Bengali) | Sarvam `mayura:v1`; scene headings and action lines stay in English |
+| Dialogue translation (Hindi, Tamil, Telugu, Bengali, Kannada, Marathi) | Sarvam `mayura:v1`; scene headings and action lines stay in English |
 | Moodboards (one per act) and character portraits | Images from Pollinations.ai (no API key) |
 | Estimated CBFC rating (U, UA, A) | Keyword rules in Python, no LLM. An estimate, not a certification |
 | Export | PDF, DOCX or TXT |

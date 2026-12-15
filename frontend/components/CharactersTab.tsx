@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { getCharacterPortraits } from "@/lib/api";
+import SlowImage from "./SlowImage";
 
 interface CharactersTabProps {
     characters: any[];
@@ -58,11 +59,12 @@ export default function CharactersTab({ characters, projectId, tone }: Character
                         className="bg-pair6-dark border border-border-default rounded-[4px] overflow-hidden flex flex-col h-full transition-all duration-300"
                     >
                         {/* Portrait image area */}
-                        <div className="w-full aspect-square overflow-hidden">
+                        <div className="relative w-full aspect-square overflow-hidden">
                             {loadingPortraits ? (
                                 <div className="w-full h-full bg-bg-elevated animate-pulse" />
                             ) : imageUrl ? (
-                                <img
+                                <SlowImage
+                                    key={imageUrl}
                                     src={imageUrl}
                                     alt={char.name}
                                     className="w-full h-full object-cover object-top"

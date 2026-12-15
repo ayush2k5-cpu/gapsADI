@@ -6,6 +6,7 @@ import { motion } from "framer-motion";
 import { AlertTriangle, ArrowLeft } from "lucide-react";
 import { AreaChart, Area, XAxis, YAxis, ResponsiveContainer, Tooltip } from "recharts";
 import OutputNav from "@/components/OutputNav";
+import { isFallbackAnalysis } from "@/components/ADDashboard";
 
 const ACCENT = "#fd802e";
 const ACCENT2 = "#cbdde9";
@@ -46,6 +47,23 @@ export default function ADIntelligencePage() {
     return (
       <div className="h-screen bg-bg-base flex items-center justify-center">
         <div className="w-8 h-8 rounded-full border border-brand-white/20 animate-spin border-t-brand-white" />
+      </div>
+    );
+  }
+
+  if (isFallbackAnalysis(analysis)) {
+    return (
+      <div className="h-screen flex flex-col bg-bg-base overflow-hidden">
+        <OutputNav projectId={projectId} projectName={projectName} onProjectNameChange={setProjectName} />
+        <div className="flex-1 flex flex-col items-center justify-center gap-4">
+          <p className="font-ui text-[13px] text-text-muted">Analysis unavailable</p>
+          <button
+            onClick={() => router.push("/output")}
+            className="flex items-center gap-1.5 font-ui text-[11px] text-text-muted hover:text-brand-white transition-colors uppercase tracking-wider"
+          >
+            <ArrowLeft size={12} /> Hub
+          </button>
+        </div>
       </div>
     );
   }
@@ -217,7 +235,7 @@ export default function ADIntelligencePage() {
                   className="flex items-center gap-2 h-6"
                 >
                   <span className="w-20 font-ui text-[10px] text-text-primary text-right truncate">{char}</span>
-                  <div className="flex flex-1 gap-1">
+                  <div className="flex flex-1 self-stretch gap-1">
                     {([acts.act1, acts.act2, acts.act3] as number[]).map((v, j) => (
                       <motion.div
                         key={j}

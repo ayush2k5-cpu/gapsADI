@@ -115,9 +115,15 @@ function IconFastAPI(): React.ReactElement {
   );
 }
 
-const MENU_ITEMS: InfiniteMenuItem[] = [
+// Tile texture drawn locally: the tool name on the brand background.
+function tileImage(label: string, color: string): string {
+  const size = Math.min(96, Math.floor(600 / label.length));
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><rect width="512" height="512" fill="#1E1E1E"/><circle cx="256" cy="256" r="220" fill="none" stroke="${color}" stroke-width="6"/><text x="256" y="256" text-anchor="middle" dominant-baseline="central" font-family="Impact, 'Arial Narrow', sans-serif" font-size="${size}" letter-spacing="3" fill="${color}">${label}</text></svg>`;
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+}
+
+const TOOLS: InfiniteMenuItem[] = [
   {
-    image: "https://picsum.photos/400/400?random=1",
     label: "RAG",
     href: "#built-on",
     icon: <IconRAG />,
@@ -125,7 +131,6 @@ const MENU_ITEMS: InfiniteMenuItem[] = [
     description: "Retrieval-Augmented Generation",
   },
   {
-    image: "https://picsum.photos/400/400?random=2",
     label: "MCP",
     href: "#built-on",
     icon: <IconMCP />,
@@ -133,7 +138,6 @@ const MENU_ITEMS: InfiniteMenuItem[] = [
     description: "Model Context Protocol",
   },
   {
-    image: "https://picsum.photos/400/400?random=3",
     label: "LLM",
     href: "#built-on",
     icon: <IconLLM />,
@@ -141,7 +145,6 @@ const MENU_ITEMS: InfiniteMenuItem[] = [
     description: "Large Language Model",
   },
   {
-    image: "https://picsum.photos/400/400?random=4",
     label: "AGENTIC AI",
     href: "#built-on",
     icon: <IconAgenticAI />,
@@ -149,7 +152,6 @@ const MENU_ITEMS: InfiniteMenuItem[] = [
     description: "Autonomous AI Agents",
   },
   {
-    image: "https://picsum.photos/400/400?random=5",
     label: "GEN AI",
     href: "#built-on",
     icon: <IconGenAI />,
@@ -157,7 +159,6 @@ const MENU_ITEMS: InfiniteMenuItem[] = [
     description: "Generative Artificial Intelligence",
   },
   {
-    image: "https://picsum.photos/400/400?random=6",
     label: "SARVAM AI",
     href: "#built-on",
     icon: <IconSarvam />,
@@ -165,7 +166,6 @@ const MENU_ITEMS: InfiniteMenuItem[] = [
     description: "Multilingual AI for India",
   },
   {
-    image: "https://picsum.photos/400/400?random=7",
     label: "ADI",
     href: "#built-on",
     icon: <IconADI />,
@@ -173,7 +173,6 @@ const MENU_ITEMS: InfiniteMenuItem[] = [
     description: "AD Intelligence Analysis",
   },
   {
-    image: "https://picsum.photos/400/400?random=8",
     label: "GROQ",
     href: "#built-on",
     icon: <IconGemini />,
@@ -181,7 +180,6 @@ const MENU_ITEMS: InfiniteMenuItem[] = [
     description: "Groq LLM inference",
   },
   {
-    image: "https://picsum.photos/400/400?random=9",
     label: "CHROMADB",
     href: "#built-on",
     icon: <IconChromaDB />,
@@ -189,7 +187,6 @@ const MENU_ITEMS: InfiniteMenuItem[] = [
     description: "Local Vector Database",
   },
   {
-    image: "https://picsum.photos/400/400?random=10",
     label: "NEXT.JS",
     href: "#built-on",
     icon: <IconNextJS />,
@@ -197,7 +194,6 @@ const MENU_ITEMS: InfiniteMenuItem[] = [
     description: "React Framework",
   },
   {
-    image: "https://picsum.photos/400/400?random=11",
     label: "FASTAPI",
     href: "#built-on",
     icon: <IconFastAPI />,
@@ -205,6 +201,11 @@ const MENU_ITEMS: InfiniteMenuItem[] = [
     description: "Python API Framework",
   },
 ];
+
+const MENU_ITEMS: InfiniteMenuItem[] = TOOLS.map((tool) => ({
+  ...tool,
+  image: tileImage(tool.label ?? "", tool.color ?? "#F06820"),
+}));
 
 export default function BuiltOnSection(): React.ReactElement {
   return (

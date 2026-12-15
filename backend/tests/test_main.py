@@ -1,9 +1,7 @@
-import asyncio
 import pathlib
 import runpy
-import time
+import zlib
 
-import httpx
 import pytest
 from fastapi.testclient import TestClient
 
@@ -96,43 +94,21 @@ class TestMoodboard:
         fetch.assert_not_called()
 
 
-@pytest.mark.asyncio
-async def test_cbfc_request_is_not_blocked_by_a_slow_character_portrait_fetch(mocker):
-    """Regression test (covers: /debug fix for character_portraits_pipeline).
-    Before the fix, the synchronous requests.get() inside
-    generate_character_portrait() blocked FastAPI's single-threaded event
-    loop, so a concurrent /api/cbfc request would stall behind it too."""
-
-    def slow_portrait(name, role, bio, tone):
-        time.sleep(0.3)
-        return "data:image/jpeg;base64,xyz"
-
-    mocker.patch("main.ai_client.generate_character_portrait", side_effect=slow_portrait)
+def test_character_portraits_return_urls_without_fetching_them(mocker):
     mocker.patch("main.db.get_project", return_value={
-        "characters": [{"name": "KUMAR", "role": "PROTAGONIST", "bio": "..."}],
-        "screenplay": "INT. HOUSE - DAY\n\nSome action.\n",
-        "genre": "Thriller",
-        "tone": 50,
+        "characters": [{"name": "KUMAR", "role": "PROTAGONIST", "bio": "Teacher / father?"}],
     })
+    fetch = mocker.patch("requests.get")
 
-    async def timed(coro):
-        start = time.monotonic()
-        resp = await coro
-        return resp, time.monotonic() - start
+    first = client.post("/api/character-portraits", json={"project_id": "p1", "tone": 50})
+    second = client.post("/api/character-portraits", json={"project_id": "p1", "tone": 50})
 
-    transport = httpx.ASGITransport(app=main.app)
-    async with httpx.AsyncClient(transport=transport, base_url="http://test") as async_client:
-        (portraits_resp, portraits_elapsed), (cbfc_resp, cbfc_elapsed) = await asyncio.gather(
-            timed(async_client.post("/api/character-portraits", json={"project_id": "p1", "tone": 50})),
-            timed(async_client.post("/api/cbfc", json={"project_id": "p1"})),
-        )
-
-    assert portraits_resp.status_code == 200
-    assert cbfc_resp.status_code == 200
-    assert portraits_elapsed >= 0.25  # ~0.3s expected; small tolerance for scheduler jitter
-    # Before the fix this also took ~0.3s, stuck behind the blocking call on
-    # the same event loop thread.
-    assert cbfc_elapsed < 0.2
+    url = first.json()["portraits"][0]["image_url"]
+    assert url.startswith("https://image.pollinations.ai/prompt/")
+    assert "/" not in url.split("/prompt/")[1]
+    assert url.endswith(f"&seed={zlib.crc32(b'KUMAR') % 99999}")
+    assert second.json() == first.json()
+    fetch.assert_not_called()
 
 
 def test_running_main_as_a_script_starts_uvicorn_on_port_8000(mocker):

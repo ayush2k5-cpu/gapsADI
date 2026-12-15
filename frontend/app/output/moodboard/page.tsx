@@ -52,7 +52,7 @@ export default function MoodboardPage() {
         className="h-[52px] px-5 flex items-center justify-between bg-bg-surface border-t"
         style={{ borderColor: (ACT_COLORS[i] ?? "#2D2B28") + "40" }}
       >
-        <div>
+        <div className="min-w-0">
           <p
             className="font-display text-[11px] uppercase tracking-[0.14em]"
             style={{ color: ACT_COLORS[i] ?? "#F5F5F5" }}
@@ -83,7 +83,7 @@ export default function MoodboardPage() {
       <div className="flex-1 overflow-y-auto custom-scrollbar">
         {/* Hero band */}
         <div
-          className="relative px-10 py-8 border-b border-border-default"
+          className="relative px-5 sm:px-10 py-8 border-b border-border-default"
           style={{ background: "linear-gradient(135deg, #0A0908 60%, #120d04 100%)" }}
         >
           <div className="flex items-center gap-3 mb-2">
@@ -107,7 +107,7 @@ export default function MoodboardPage() {
         </div>
 
         {/* Act color indicators */}
-        <div className="flex px-10 pt-6 gap-6">
+        <div className="flex flex-wrap px-5 sm:px-10 pt-6 gap-x-6 gap-y-2">
           {ACT_LABELS.map((label, i) => (
             <div key={label} className="flex items-center gap-2">
               <div className="w-2 h-2 rounded-full" style={{ background: ACT_COLORS[i] }} />
@@ -117,9 +117,11 @@ export default function MoodboardPage() {
         </div>
 
         {/* Stack */}
-        <div className="px-10 pt-4 pb-10 flex border-2 justify-center" style={{ height: "400px" }}>
+        <div className="px-10 pt-8 pb-10 flex justify-center">
           {stackCards.length > 0 ? (
-            <Stack cards={stackCards} />
+            <div className="w-full max-w-[520px] h-[300px] sm:h-[360px]">
+              <Stack cards={stackCards} />
+            </div>
           ) : (
             <div className="flex items-center justify-center h-64 text-text-muted font-ui text-[13px]">
               No moodboard data available.

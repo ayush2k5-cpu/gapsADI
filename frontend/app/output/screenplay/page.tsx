@@ -26,7 +26,7 @@ export default function ScreenplayPage() {
       <OutputNav projectId={projectId} projectName={projectName} onProjectNameChange={setProjectName} />
 
       <div className="flex-1 flex flex-col overflow-hidden">
-        <div className="h-[44px] px-8 flex items-center gap-4 border-b border-border-default shrink-0">
+        <div className="min-h-[44px] px-4 md:px-8 py-2 md:py-0 flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-border-default shrink-0">
           <button
             onClick={() => router.push("/output")}
             className="flex items-center gap-1.5 font-ui text-[11px] text-text-muted hover:text-brand-white transition-colors uppercase tracking-wider"
@@ -41,7 +41,7 @@ export default function ScreenplayPage() {
         </div>
 
         <div className="flex-1 overflow-y-auto custom-scrollbar">
-          <div className="max-w-[680px] mx-auto px-8 py-8">
+          <div className="max-w-[680px] mx-auto px-4 md:px-8 py-8">
             <ScreenplayViewer script={screenplay} />
           </div>
         </div>

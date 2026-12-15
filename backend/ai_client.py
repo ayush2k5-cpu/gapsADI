@@ -7,13 +7,13 @@ Provider split:
   Groq      (1+ keys)        — screenplay generation, AD analysis, character extraction
                                + translation fallback if both Sarvam keys are exhausted
 """
-import base64
 import itertools
 import json
 import logging
 import os
 import re
 import time
+import zlib
 
 import requests
 from dotenv import load_dotenv
@@ -540,10 +540,10 @@ def generate_character_portrait(
     character_bio: str,
     tone: int,
 ) -> str:
-    """Generate a cinematic character portrait via Pollinations.ai.
+    """Build a Pollinations.ai URL for a cinematic character portrait.
 
-    Builds a tone-aware prompt, fetches from Pollinations server-side, and
-    returns a base64 data URL for use in an <img src> attribute.
+    Builds a tone-aware prompt. The image is not fetched here: the free service
+    allows one image every 45 seconds per network, so the browser loads it.
     No API key required — Pollinations is free and keyless.
 
     Args:
@@ -553,7 +553,7 @@ def generate_character_portrait(
         tone: Integer 0-100. 0 = mass commercial, 100 = arthouse.
 
     Returns:
-        Base64 data URL "data:image/jpeg;base64,..." or empty string on failure.
+        Image URL for use in an <img src> attribute.
     """
     import urllib.parse as _urlparse
 
@@ -577,48 +577,11 @@ def generate_character_portrait(
         f"professional headshot, cinematic, 4K, sharp focus"
     )
 
-    # Use character name as seed for consistent portrait per character
-    seed: int = abs(hash(character_name)) % 99999
-    encoded_prompt: str = _urlparse.quote(prompt)
+    # Seeded by name so a character keeps the same face across restarts
+    seed: int = zlib.crc32(character_name.encode("utf-8")) % 99999
+    encoded_prompt: str = _urlparse.quote(prompt, safe="")
     url: str = (
         f"https://image.pollinations.ai/prompt/{encoded_prompt}"
         f"?width=512&height=768&nologo=true&seed={seed}"
     )
-
-    try:
-        logger.info(
-            "generate_character_portrait: requesting portrait for %s via Pollinations",
-            character_name,
-        )
-        for attempt in range(2):
-            try:
-                response = requests.get(url, timeout=45)
-                if response.ok and response.content:
-                    encoded: str = base64.b64encode(response.content).decode("utf-8")
-                    content_type: str = (
-                        response.headers.get("Content-Type", "image/jpeg")
-                        .split(";")[0].strip()
-                    )
-                    data_url: str = f"data:{content_type};base64,{encoded}"
-                    logger.info(
-                        "generate_character_portrait: success for %s (%d bytes)",
-                        character_name, len(response.content),
-                    )
-                    return data_url
-                else:
-                    logger.warning(
-                        "generate_character_portrait: HTTP %d for %s attempt %d",
-                        response.status_code, character_name, attempt + 1,
-                    )
-            except requests.exceptions.Timeout:
-                logger.warning(
-                    "generate_character_portrait: timeout for %s attempt %d",
-                    character_name, attempt + 1,
-                )
-        return ""
-
-    except Exception as exc:
-        logger.error(
-            "generate_character_portrait: unexpected error for %s: %s", character_name, exc
-        )
-        return ""
+    return url

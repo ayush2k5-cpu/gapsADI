@@ -42,9 +42,11 @@ export default function MultilingualTab({
             if (res.note) {
                 setTranslateNote(res.note);
             }
-            setTranslatedScript(res.translated_screenplay);
-            if (onTranslated && !res.fallback) {
-                onTranslated(res.translated_screenplay, targetLanguage);
+            // On fallback the text is still English: keep translatedScript empty so the
+            // original shows as the original and the next click retries
+            if (!res.fallback) {
+                setTranslatedScript(res.translated_screenplay);
+                onTranslated?.(res.translated_screenplay, targetLanguage);
             }
         } catch (err) {
             console.error(err);

@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, ArrowLeft } from "lucide-react";
 import OutputNav from "@/components/OutputNav";
+import SlowImage from "@/components/SlowImage";
+import { getCharacterPortraits } from "@/lib/api";
 import ChromaGrid, { ChromaItem } from "@/components/reactbits/ChromaGrid";
 
 const CHAR_COLORS = ["#fefacd", "#acc8a2", "#cbdde9", "#ffd2c2", "#f1e194", "#fd802e"];
@@ -15,18 +17,26 @@ export default function CharactersPage() {
   const [projectName, setProjectName] = useState("Untitled Project");
   const [projectId, setProjectId] = useState<string | undefined>();
   const [selected, setSelected] = useState<any | null>(null);
+  const [portraits, setPortraits] = useState<{ name: string; image_url: string }[]>([]);
+  const [loaded, setLoaded] = useState<{ [name: string]: string }>({});
 
   useEffect(() => {
     const gen = JSON.parse(localStorage.getItem("gapsadi_response_gen") || "{}");
     if (!gen.characters?.length) { router.push("/output"); return; }
     setCharacters(gen.characters);
     setProjectId(gen.project_id);
+    // Same tone as the hub tab, so both pages ask for the same images
+    getCharacterPortraits(gen.project_id, gen.tone ?? 50)
+      .then((data) => setPortraits(data.portraits))
+      .catch(() => {
+        // Placeholders stay
+      });
   }, [router]);
 
   const gridItems: ChromaItem[] = characters.map((char, i) => ({
     title: char.name,
     subtitle: char.role,
-    image: `https://ui-avatars.com/api/?name=${char.name.replace(' ', '+')}&background=random`,
+    image: loaded[char.name] || `https://ui-avatars.com/api/?name=${char.name.replace(' ', '+')}&background=random`,
     borderColor: CHAR_COLORS[i % CHAR_COLORS.length],
     description: char.bio, // Saving this here to use in the detail panel, even though ChromaGrid doesn't render it directly
   }));
@@ -34,6 +44,18 @@ export default function CharactersPage() {
   return (
     <div className="h-screen flex flex-col bg-bg-base overflow-hidden">
       <OutputNav projectId={projectId} projectName={projectName} onProjectNameChange={setProjectName} />
+
+      {/* The grid only takes a plain URL, so portraits load here first */}
+      <div className="hidden">
+        {portraits.map((p) => (
+          <SlowImage
+            key={p.image_url || p.name}
+            src={p.image_url}
+            alt=""
+            onLoaded={(url) => setLoaded((prev) => ({ ...prev, [p.name]: url }))}
+          />
+        ))}
+      </div>
 
       {/* Page */}
       <div className="flex-1 overflow-y-auto custom-scrollbar">
@@ -108,10 +130,15 @@ export default function CharactersPage() {
                 {/* Avatar + Name */}
                 <div className="flex items-center gap-4">
                   <div
-                    className="w-16 h-16 rounded-full flex items-center justify-center font-display text-[28px] border-2"
+                    className="w-16 h-16 shrink-0 overflow-hidden rounded-full flex items-center justify-center font-display text-[28px] border-2"
                     style={{ borderColor: selected.color, color: selected.color, background: selected.color + "18" }}
                   >
-                    {selected.title[0]}
+                    {loaded[selected.title] ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={loaded[selected.title]} alt={selected.title} className="w-full h-full object-cover object-top" />
+                    ) : (
+                      selected.title[0]
+                    )}
                   </div>
                   <div>
                     <h2 className="font-display text-[28px] leading-none uppercase" style={{ color: selected.color }}>

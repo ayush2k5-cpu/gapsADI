@@ -3,7 +3,6 @@ main.py — FastAPI application for GAPS-ADI.
 All 5 endpoints: /api/generate, /api/analyze, /api/moodboard, /api/translate, /api/export
 Never return a raw 500 to the frontend. Always catch and return structured error JSON.
 """
-import asyncio
 import io
 import json
 import logging
@@ -402,9 +401,10 @@ async def analyze_pipeline(request: AnalyzeRequest) -> JSONResponse:
     if "flags" not in result:
         result["flags"] = []
 
-    # Persist analysis
+    # Persist analysis. The default is not saved, so a later call tries again.
     try:
-        db.update_analysis(request.project_id, result)
+        if result is not safe_default:
+            db.update_analysis(request.project_id, result)
     except Exception as db_exc:
         logger.error("analyze_pipeline: failed to persist analysis: %s", db_exc)
 
@@ -738,11 +738,11 @@ class CharacterPortraitRequest(BaseModel):
 
 @app.post("/api/character-portraits")
 async def character_portraits_pipeline(request: CharacterPortraitRequest) -> JSONResponse:
-    """Generate character portrait images for all characters in a project.
+    """Return character portrait image URLs for all characters in a project.
 
-    Fetches character data from DB and calls HuggingFace FLUX.1-schnell for
-    each character. Returns {name, image_url} dicts where image_url is a
-    base64 data URL or empty string if generation failed for that character.
+    Fetches character data from DB and builds one Pollinations URL per
+    character. Returns {name, image_url} dicts where image_url is empty if
+    the URL could not be built. The browser fetches the images itself.
 
     Args:
         request: CharacterPortraitRequest with project_id and tone (0-100).
@@ -774,10 +774,8 @@ async def character_portraits_pipeline(request: CharacterPortraitRequest) -> JSO
             continue
 
         try:
-            # Runs off the event loop via asyncio.to_thread — the Pollinations
-            # fetch inside generate_character_portrait() blocks otherwise.
-            image_url: str = await asyncio.to_thread(
-                ai_client.generate_character_portrait, name, role, bio, request.tone
+            image_url: str = ai_client.generate_character_portrait(
+                name, role, bio, request.tone
             )
         except Exception as exc:
             logger.error(

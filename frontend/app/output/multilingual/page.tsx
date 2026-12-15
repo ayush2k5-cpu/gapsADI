@@ -39,7 +39,9 @@ export default function MultilingualPage() {
     setError(null);
     try {
       const res = await translateScreenplay({ project_id: projectId, target_language: targetLanguage });
-      setTranslatedScript(res.translated_screenplay);
+      // On fallback the text is still English: do not show it as the target language
+      if (res.fallback) setError("Translation unavailable, showing original");
+      else setTranslatedScript(res.translated_screenplay);
     } catch (err) {
       setError(err instanceof Error && err.name === "RateLimitError" ? err.message : "Translation failed. Sarvam AI may be unavailable.");
       setTranslatedScript(null);
@@ -62,7 +64,7 @@ export default function MultilingualPage() {
       <div className="flex-1 flex flex-col overflow-hidden">
         {/* Top bar */}
         <div
-          className="px-8 py-4 border-b border-border-default flex items-center justify-between shrink-0"
+          className="px-4 md:px-8 py-3 md:py-4 border-b border-border-default flex flex-col md:flex-row items-start md:items-center justify-between gap-3 md:gap-0 shrink-0"
           style={{ background: "linear-gradient(135deg, #0A0908 70%, #0d110a 100%)" }}
         >
           <div className="flex items-center gap-3">
@@ -80,7 +82,7 @@ export default function MultilingualPage() {
           </div>
 
           {/* Language pills */}
-          <div className="flex gap-1.5">
+          <div className="flex flex-wrap md:flex-nowrap gap-1.5">
             {LANGUAGES.map((lang) => (
               <button
                 key={lang}
@@ -116,11 +118,10 @@ export default function MultilingualPage() {
         </div>
 
         {/* Split view */}
-        <div className="flex flex-1 overflow-hidden">
+        <div className="flex flex-col md:flex-row flex-1 overflow-hidden">
           {/* Original — always visible */}
           <div
-            className="flex flex-col border-r border-border-default overflow-hidden"
-            style={{ width: view === "original" ? "100%" : "50%" }}
+            className={`flex flex-col flex-1 md:flex-initial min-h-0 md:min-h-[auto] w-full border-b md:border-b-0 md:border-r border-border-default overflow-hidden ${view === "original" ? "" : "md:w-1/2"}`}
           >
             <div className="h-[36px] px-5 flex items-center border-b border-border-default shrink-0">
               <span className="font-ui text-[10px] text-text-muted uppercase tracking-widest">ENGLISH</span>
@@ -138,7 +139,7 @@ export default function MultilingualPage() {
                 animate={{ width: "50%", opacity: 1 }}
                 exit={{ width: 0, opacity: 0 }}
                 transition={{ duration: 0.35, ease: [0.32, 0.72, 0, 1] }}
-                className="flex flex-col overflow-hidden"
+                className="flex flex-col flex-1 md:flex-initial min-h-0 md:min-h-[auto] max-md:!w-full overflow-hidden"
               >
                 <div
                   className="h-[36px] px-5 flex items-center border-b border-border-default shrink-0"
@@ -150,7 +151,7 @@ export default function MultilingualPage() {
                   >
                     {targetLanguage.toUpperCase()}
                   </span>
-                  <span className="ml-2 font-ui text-[9px] text-text-muted">· Culturally Generated · Sarvam AI</span>
+                  {!error && <span className="ml-2 font-ui text-[9px] text-text-muted">· Culturally Generated · Sarvam AI</span>}
                 </div>
 
                 <div className="flex-1 overflow-y-auto custom-scrollbar px-5 py-4">
