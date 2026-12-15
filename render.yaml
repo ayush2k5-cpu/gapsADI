@@ -11,6 +11,8 @@ services:
         value: 3.12.3
       - key: ALLOWED_ORIGINS
         sync: false
+      - key: POLLINATIONS_API_KEY
+        sync: false
       - key: GROQ_API_KEY
         sync: false
       - key: GROQ_API_KEY_1

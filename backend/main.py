@@ -15,12 +15,13 @@ load_dotenv()
 
 import db
 import ai_client
+import image_proxy
 
 import moodboard as moodboard_module
 from ad_intelligence import build_analysis_prompt
 from fastapi import FastAPI, Form, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse, StreamingResponse
+from fastapi.responses import JSONResponse, Response, StreamingResponse
 from pydantic import BaseModel, Field
 
 logging.basicConfig(level=logging.INFO)
@@ -422,7 +423,7 @@ async def analyze_pipeline(request: AnalyzeRequest) -> JSONResponse:
 
 
 @app.post("/api/moodboard")
-async def moodboard_pipeline(request: MoodboardRequest) -> JSONResponse:
+async def moodboard_pipeline(request: MoodboardRequest, http: Request) -> JSONResponse:
     """Return the moodboard image URL and caption for the requested act.
 
     The browser loads the image itself: the free image service limits requests
@@ -460,7 +461,7 @@ async def moodboard_pipeline(request: MoodboardRequest) -> JSONResponse:
 
     caption: str = _ACT_LABELS.get(request.act, f"ACT {request.act} — VISUAL DIRECTION")
 
-    return JSONResponse(content={"image_url": pollinations_url, "caption": caption})
+    return JSONResponse(content={"image_url": image_proxy.browser_url(pollinations_url, str(http.base_url)), "caption": caption})
 
 
 # ---------------------------------------------------------------------------
@@ -737,7 +738,9 @@ class CharacterPortraitRequest(BaseModel):
 
 
 @app.post("/api/character-portraits")
-async def character_portraits_pipeline(request: CharacterPortraitRequest) -> JSONResponse:
+async def character_portraits_pipeline(
+    request: CharacterPortraitRequest, http: Request
+) -> JSONResponse:
     """Return character portrait image URLs for all characters in a project.
 
     Fetches character data from DB and builds one Pollinations URL per
@@ -783,7 +786,9 @@ async def character_portraits_pipeline(request: CharacterPortraitRequest) -> JSO
             )
             image_url = ""
 
-        portraits.append({"name": name, "image_url": image_url})
+        portraits.append(
+            {"name": name, "image_url": image_proxy.browser_url(image_url, str(http.base_url))}
+        )
 
     logger.info(
         "character_portraits_pipeline: project_id=%s generated %d portraits",
@@ -797,3 +802,21 @@ if __name__ == "__main__":
     import uvicorn
 
     uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)
+
+
+# ---------------------------------------------------------------------------
+# GET /api/image
+# ---------------------------------------------------------------------------
+
+
+@app.get("/api/image")
+def image_pipeline(u: str, sig: str) -> Response:
+    """Serve one signed Pollinations image. A plain def, so it runs off the event loop."""
+    if not image_proxy.is_valid(u, sig):
+        return Response(status_code=403)
+    try:
+        content, media_type = image_proxy.fetch(u)
+    except Exception as exc:
+        logger.warning("image_pipeline: fetch failed: %s", type(exc).__name__)
+        return Response(status_code=502)
+    return Response(content, media_type=media_type, headers={"Cache-Control": "public, max-age=86400"})

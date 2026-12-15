@@ -123,6 +123,7 @@ On Windows, `start-gapsadi.ps1` starts both once the dependencies are installed.
 |---|---|---|
 | `GROQ_API_KEY` | backend | Required for generation and analysis |
 | `SARVAM_API_KEY` | backend | Translation |
+| `POLLINATIONS_API_KEY` | backend | Optional. Without it, images arrive about one per 45 seconds |
 | `DATABASE_URL` | backend | SQLite file path, default `./gapsadi.db` |
 | `ALLOWED_ORIGINS` | backend | Frontend origins allowed by CORS |
 | `NEXT_PUBLIC_API_URL` | frontend | Backend URL, default `http://localhost:8000` |
