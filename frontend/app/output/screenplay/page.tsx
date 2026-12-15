@@ -14,7 +14,7 @@ export default function ScreenplayPage() {
   const [projectId, setProjectId] = useState<string | undefined>();
 
   useEffect(() => {
-    const gen = JSON.parse(localStorage.getItem("scriptoria_response_gen") || "{}");
+    const gen = JSON.parse(localStorage.getItem("gapsadi_response_gen") || "{}");
     if (!gen.screenplay) { router.push("/output"); return; }
     setScreenplay(gen.screenplay);
     setSceneCount(gen.scene_count ?? 0);

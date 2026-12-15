@@ -205,7 +205,7 @@ export default function GeneratePage() {
       transition: { duration: 0.2 },
     });
 
-    localStorage.setItem("scriptoria_request", JSON.stringify({
+    localStorage.setItem("gapsadi_request", JSON.stringify({
       story_idea: idea,
       genre,
       language,
@@ -257,7 +257,7 @@ export default function GeneratePage() {
             <div className="w-full h-[2px] bg-brand-white" />
           </div>
           <span className="font-display text-[18px] text-brand-white uppercase leading-none tracking-widest">
-            SCRIPTORIA
+            GAPS-ADI
           </span>
         </div>
         <div className="flex items-center gap-1.5">

@@ -17,7 +17,7 @@ export default function CharactersPage() {
   const [selected, setSelected] = useState<any | null>(null);
 
   useEffect(() => {
-    const gen = JSON.parse(localStorage.getItem("scriptoria_response_gen") || "{}");
+    const gen = JSON.parse(localStorage.getItem("gapsadi_response_gen") || "{}");
     if (!gen.characters?.length) { router.push("/output"); return; }
     setCharacters(gen.characters);
     setProjectId(gen.project_id);

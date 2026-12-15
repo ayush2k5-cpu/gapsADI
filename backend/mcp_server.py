@@ -1,5 +1,5 @@
 """
-mcp_server.py — Scriptoria MCP server (FastMCP).
+mcp_server.py — GAPS-ADI MCP server (FastMCP).
 Exposes three tools: generate_screenplay, analyze_script, generate_moodboard.
 Run directly: python mcp_server.py
 """
@@ -19,7 +19,7 @@ from mcp.server.fastmcp import FastMCP
 logging.basicConfig(level=logging.INFO)
 logger: logging.Logger = logging.getLogger(__name__)
 
-mcp = FastMCP("Scriptoria")
+mcp = FastMCP("GAPS-ADI")
 
 
 # ---------------------------------------------------------------------------

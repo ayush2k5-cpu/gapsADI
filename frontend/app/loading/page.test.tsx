@@ -25,7 +25,7 @@ describe("Loading page", () => {
         "calls generateScreenplay exactly once even under React Strict Mode's double-invoke (covers: bug fix for the duplicate generation pipeline)",
         async () => {
             window.localStorage.setItem(
-                "scriptoria_request",
+                "gapsadi_request",
                 JSON.stringify({ story_idea: "A story", genre: "Thriller", language: "English", tone: 50 })
             );
             vi.mocked(api.generateScreenplay).mockResolvedValue({
@@ -55,7 +55,7 @@ describe("Loading page", () => {
     it(
         "redirects to / without calling generateScreenplay when localStorage has no story idea",
         async () => {
-            window.localStorage.removeItem("scriptoria_request");
+            window.localStorage.removeItem("gapsadi_request");
 
             render(<Loading />);
 

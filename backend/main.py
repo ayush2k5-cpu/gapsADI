@@ -1,5 +1,5 @@
 """
-main.py — FastAPI application for Scriptoria.
+main.py — FastAPI application for GAPS-ADI.
 All 5 endpoints: /api/generate, /api/analyze, /api/moodboard, /api/translate, /api/export
 Never return a raw 500 to the frontend. Always catch and return structured error JSON.
 """
@@ -16,7 +16,7 @@ load_dotenv()
 
 import db
 import ai_client
-import mock_data
+
 import moodboard as moodboard_module
 from ad_intelligence import build_analysis_prompt
 from fastapi import FastAPI, Form, Request
@@ -27,7 +27,7 @@ from pydantic import BaseModel, Field
 logging.basicConfig(level=logging.INFO)
 logger: logging.Logger = logging.getLogger(__name__)
 
-app = FastAPI(title="Scriptoria API")
+app = FastAPI(title="GAPS-ADI API")
 # Per-IP limit on the endpoints that spend LLM credit. In memory, so it assumes
 # a single server process.
 _LIMITED_PATHS: frozenset[str] = frozenset({"/api/generate", "/api/analyze", "/api/translate"})
@@ -676,7 +676,7 @@ async def export_pipeline(
         )
 
     short_id: str = project_id[:8]
-    filename: str = f"Scriptoria_{short_id}.{format}"
+    filename: str = f"GAPS-ADI_{short_id}.{format}"
     logger.info(
         "export_pipeline: returning %s for project_id=%s (%d bytes)",
         format,

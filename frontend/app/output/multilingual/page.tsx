@@ -23,8 +23,8 @@ export default function MultilingualPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const gen = JSON.parse(localStorage.getItem("scriptoria_response_gen") || "{}");
-    const req = JSON.parse(localStorage.getItem("scriptoria_request") || "{}");
+    const gen = JSON.parse(localStorage.getItem("gapsadi_response_gen") || "{}");
+    const req = JSON.parse(localStorage.getItem("gapsadi_request") || "{}");
     if (!gen.screenplay) { router.push("/output"); return; }
     setOriginalScript(gen.screenplay);
     setProjectId(gen.project_id);

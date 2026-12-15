@@ -33,7 +33,7 @@ export default function OutputNav({ projectId, projectName = "Untitled Project",
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `Scriptoria_${projectId.slice(0, 8)}.${format}`;
+      a.download = `GAPS-ADI_${projectId.slice(0, 8)}.${format}`;
       a.click();
       URL.revokeObjectURL(url);
     } catch (err) {
@@ -48,7 +48,7 @@ export default function OutputNav({ projectId, projectName = "Untitled Project",
       {/* Logo */}
       <Link href="/" className="flex items-center gap-2 shrink-0">
         <Clapperboard size={15} className="text-brand-white" />
-        <span className="font-display text-[15px] text-brand-white uppercase leading-none mt-0.5">SCRIPTORIA</span>
+        <span className="font-display text-[15px] text-brand-white uppercase leading-none mt-0.5">GAPS-ADI</span>
       </Link>
 
       <div className="w-px h-5 bg-border-default" />

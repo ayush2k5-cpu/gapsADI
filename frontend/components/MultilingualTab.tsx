@@ -20,7 +20,7 @@ export default function MultilingualTab({
 
     useEffect(() => {
         // Attempt to load language requested from landing page
-        const req = JSON.parse(localStorage.getItem("scriptoria_request") || "{}");
+        const req = JSON.parse(localStorage.getItem("gapsadi_request") || "{}");
         if (req.language && req.language !== "English") {
             setTargetLanguage(req.language);
         } else {

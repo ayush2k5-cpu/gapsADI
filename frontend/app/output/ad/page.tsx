@@ -32,8 +32,8 @@ export default function ADIntelligencePage() {
   const [projectId, setProjectId] = useState<string | undefined>();
 
   useEffect(() => {
-    const analyzing = JSON.parse(localStorage.getItem("scriptoria_response_analyze") || "{}");
-    const gen = JSON.parse(localStorage.getItem("scriptoria_response_gen") || "{}");
+    const analyzing = JSON.parse(localStorage.getItem("gapsadi_response_analyze") || "{}");
+    const gen = JSON.parse(localStorage.getItem("gapsadi_response_gen") || "{}");
     if (!analyzing || Object.keys(analyzing).length === 0) {
       router.push("/output");
       return;

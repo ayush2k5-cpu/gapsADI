@@ -17,8 +17,8 @@ export default function MoodboardPage() {
   const [projectId, setProjectId] = useState<string | undefined>();
 
   useEffect(() => {
-    const gen = JSON.parse(localStorage.getItem("scriptoria_response_gen") || "{}");
-    const raw = JSON.parse(localStorage.getItem("scriptoria_response_moods") || "[]");
+    const gen = JSON.parse(localStorage.getItem("gapsadi_response_gen") || "{}");
+    const raw = JSON.parse(localStorage.getItem("gapsadi_response_moods") || "[]");
     if (!raw || raw.filter(Boolean).length === 0) { router.push("/output"); return; }
     setMoods(raw.filter(Boolean));
     setProjectId(gen.project_id);
