@@ -31,7 +31,7 @@ export default function Loading() {
             // Small delay for initial animation
             await new Promise(r => setTimeout(r, 1000));
 
-            const payload = JSON.parse(localStorage.getItem("scriptoria_request") || "{}");
+            const payload = JSON.parse(localStorage.getItem("gapsadi_request") || "{}");
             if (!payload.story_idea) {
                 router.push("/");
                 return;
@@ -41,7 +41,7 @@ export default function Loading() {
                 // Step 1: Generate
                 setCurrentStep(1);
                 const genRes = await generateScreenplay(payload);
-                localStorage.setItem("scriptoria_response_gen", JSON.stringify(genRes));
+                localStorage.setItem("gapsadi_response_gen", JSON.stringify(genRes));
 
                 setCurrentStep(2);
                 await new Promise(r => setTimeout(r, 1000)); // artifical delay for character parsing feel
@@ -59,8 +59,8 @@ export default function Loading() {
 
                 const [analyzeRes, m1, m2, m3] = await Promise.all([analyzeP, mood1, mood2, mood3]);
 
-                localStorage.setItem("scriptoria_response_analyze", JSON.stringify(analyzeRes));
-                localStorage.setItem("scriptoria_response_moods", JSON.stringify([m1, m2, m3]));
+                localStorage.setItem("gapsadi_response_analyze", JSON.stringify(analyzeRes));
+                localStorage.setItem("gapsadi_response_moods", JSON.stringify([m1, m2, m3]));
 
                 router.push("/output");
             } catch (err: any) {
@@ -138,7 +138,7 @@ export default function Loading() {
 
             {/* Attribution */}
             <div className="absolute bottom-[32px] font-ui text-[11px] text-text-muted tracking-wide text-center w-full">
-                Powered by Groq · Sarvam AI · Scriptoria RAG
+                Powered by Groq · Sarvam AI · GAPS-ADI RAG
             </div>
         </div>
     );

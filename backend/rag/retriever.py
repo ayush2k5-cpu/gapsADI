@@ -1,5 +1,5 @@
 """
-retriever.py — RAG context retrieval for Scriptoria screenplay generation.
+retriever.py — RAG context retrieval for GAPS-ADI screenplay generation.
 
 Queries the ChromaDB 'screenplays' collection to surface relevant scene
 patterns from the corpus, which are injected into the Gemini screenplay

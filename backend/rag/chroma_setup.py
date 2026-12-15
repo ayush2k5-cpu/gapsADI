@@ -1,5 +1,5 @@
 """
-chroma_setup.py — ChromaDB initialisation for Scriptoria RAG pipeline.
+chroma_setup.py — ChromaDB initialisation for GAPS-ADI RAG pipeline.
 
 Creates a persistent local ChromaDB collection using ChromaDB's built-in ONNX
 embeddings (all-MiniLM-L6-v2). Call get_collection() from load_scripts.py and retriever.py.

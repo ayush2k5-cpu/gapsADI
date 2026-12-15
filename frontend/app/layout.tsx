@@ -20,7 +20,7 @@ const courierPrime = Courier_Prime({
 });
 
 export const metadata: Metadata = {
-  title: "Scriptoria - AI Film Pre-Production",
+  title: "GAPS-ADI - AI Film Pre-Production",
   description: "Generative AI–powered film pre-production system",
 };
 

@@ -1,5 +1,5 @@
 """
-db.py — SQLite database layer for Scriptoria.
+db.py — SQLite database layer for GAPS-ADI.
 Uses Python stdlib sqlite3 only. No ORM dependencies.
 """
 
@@ -11,7 +11,7 @@ from typing import Optional
 
 logger = logging.getLogger(__name__)
 
-DB_PATH: str = os.getenv("DATABASE_URL", "./scriptoria.db")
+DB_PATH: str = os.getenv("DATABASE_URL", "./gapsadi.db")
 
 
 def init_db() -> None:

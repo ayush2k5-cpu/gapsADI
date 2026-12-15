@@ -29,9 +29,9 @@ export default function OutputScreen() {
         let analyzing: any = {};
         let moods: any[] = [];
         try {
-            gen = JSON.parse(localStorage.getItem("scriptoria_response_gen") || "{}");
-            analyzing = JSON.parse(localStorage.getItem("scriptoria_response_analyze") || "{}");
-            moods = JSON.parse(localStorage.getItem("scriptoria_response_moods") || "[]");
+            gen = JSON.parse(localStorage.getItem("gapsadi_response_gen") || "{}");
+            analyzing = JSON.parse(localStorage.getItem("gapsadi_response_analyze") || "{}");
+            moods = JSON.parse(localStorage.getItem("gapsadi_response_moods") || "[]");
         } catch {
             router.push("/");
             return;
@@ -58,7 +58,7 @@ export default function OutputScreen() {
             const url = URL.createObjectURL(blob);
             const a = document.createElement("a");
             a.href = url;
-            a.download = `Scriptoria_${projectData.gen.project_id.slice(0, 8)}.${format}`;
+            a.download = `GAPS-ADI_${projectData.gen.project_id.slice(0, 8)}.${format}`;
             a.click();
             URL.revokeObjectURL(url);
         } catch (err) {
@@ -79,7 +79,7 @@ export default function OutputScreen() {
                 {/* Left */}
                 <div className="w-[30%] flex items-center gap-[8px]">
                     <Clapperboard size={16} className="text-brand-white" />
-                    <span className="font-display text-[16px] text-brand-white uppercase leading-none mt-1">SCRIPTORIA</span>
+                    <span className="font-display text-[16px] text-brand-white uppercase leading-none mt-1">GAPS-ADI</span>
                 </div>
 
                 {/* Center */}

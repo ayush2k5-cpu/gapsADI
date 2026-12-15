@@ -35,7 +35,7 @@ export default function HeroSection() {
         <div className="bg-black">
           <img
             src="/clapperboard.svg"
-            alt="Scriptoria Clapperboard"
+            alt="GAPS-ADI Clapperboard"
             className="w-full h-auto select-none opacity-80"
             draggable={false}
           />

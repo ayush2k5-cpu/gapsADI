@@ -1,9 +1,11 @@
-# Scriptoria (gapsADI)
+# GAPS-ADI
 
-Scriptoria is a pre-production tool for film ideas. You enter a short story idea, a genre, a language and a tone (mass commercial to arthouse). It writes a five-scene screenplay and then builds planning material around it.
+GAPS-ADI is a pre-production tool for film ideas. You enter a short story idea, a genre, a language and a tone (mass commercial to arthouse). It writes a five-scene screenplay and then builds planning material around it.
 
-- Live app: LIVE_URL
-- API: API_URL
+- Live app: https://gapsadi.vercel.app
+- API docs: https://gapsadi-backend.onrender.com/docs
+
+The API runs on a free server that sleeps when idle, so the first request can take about a minute.
 
 ## What it does
 
@@ -55,11 +57,10 @@ Several Groq and Sarvam keys can be configured (`GROQ_API_KEY_1`, `GROQ_API_KEY_
 - If retrieval fails, the screenplay is generated without a reference scene.
 - If character extraction fails, names are read from the script with a regex. Roles are then assigned by order of appearance and the bios are placeholder text.
 - If the AD analysis fails twice, the app shows **default scores of 50**. They are not a real analysis.
-- A Groq fallback for translation exists in the code but currently fails (its system prompt is not defined). If Sarvam is unavailable, you get the original English script with a notice.
+- If Sarvam is unavailable, translation falls back to Groq. If that also fails, you get the original English script.
 - If an image cannot be fetched, its card is left without a picture.
 - There is no Groq fallback for generation: without a valid key, no screenplay is produced.
 - There are no user accounts or authentication.
-- `backend/mock_data.py` is leftover development data and is not served by the API.
 
 ## Run locally
 
@@ -90,7 +91,7 @@ On Windows, `start-gapsadi.ps1` starts both once the dependencies are installed.
 |---|---|---|
 | `GROQ_API_KEY` | backend | Required for generation and analysis |
 | `SARVAM_API_KEY` | backend | Translation |
-| `DATABASE_URL` | backend | SQLite file path, default `./scriptoria.db` |
+| `DATABASE_URL` | backend | SQLite file path, default `./gapsadi.db` |
 | `ALLOWED_ORIGINS` | backend | Frontend origins allowed by CORS |
 | `NEXT_PUBLIC_API_URL` | frontend | Backend URL, default `http://localhost:8000` |
 
@@ -122,14 +123,14 @@ Run it from `backend/`, because the database and vector store paths are relative
 - Build command: `pip install -r requirements.txt && python -m rag.load_scripts`
 - Start command: `uvicorn main:app --host 0.0.0.0 --port $PORT`
 
-Set these in the Render dashboard: `ALLOWED_ORIGINS=LIVE_URL`, `GROQ_API_KEY` and `SARVAM_API_KEY_1`. `GROQ_API_KEY_1` and `SARVAM_API_KEY_2` are optional extra keys.
+Set these in the Render dashboard: `ALLOWED_ORIGINS=https://gapsadi.vercel.app`, `GROQ_API_KEY` and `SARVAM_API_KEY_1`. `GROQ_API_KEY_1` and `SARVAM_API_KEY_2` are optional extra keys.
 
 SQLite and ChromaDB write to local disk. Without a persistent disk, saved projects are lost on every restart or redeploy. Free services also sleep when idle; if the backend has not answered within 5 seconds, the generate and loading pages say that the server is waking up.
 
 **Frontend on Vercel**
 
 - Root directory: `frontend`
-- Environment: `NEXT_PUBLIC_API_URL=API_URL` (read at build time, so redeploy after changing it)
+- Environment: `NEXT_PUBLIC_API_URL=https://gapsadi-backend.onrender.com` (read at build time, so redeploy after changing it)
 
 ## Tests
 

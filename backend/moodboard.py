@@ -1,5 +1,5 @@
 """
-moodboard.py — Pollinations.ai URL builder for Scriptoria visual moodboards.
+moodboard.py — Pollinations.ai URL builder for GAPS-ADI visual moodboards.
 No API key required — Pollinations is free and keyless.
 """
 import urllib.parse

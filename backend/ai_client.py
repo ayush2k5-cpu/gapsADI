@@ -1,5 +1,5 @@
 """
-ai_client.py — AI wrapper for Scriptoria.
+ai_client.py — AI wrapper for GAPS-ADI.
 All AI calls go through this module. Never call APIs directly from route handlers.
 
 Provider split:
