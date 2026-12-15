@@ -121,3 +121,10 @@ def load_all_scripts() -> None:
             total_chunks += len(documents)
 
     logging.info("load_all_scripts: finished — %d total chunks loaded", total_chunks)
+
+
+if __name__ == "__main__":
+    # Run at deploy build time: seeds the corpus and fetches the embedding model.
+    logging.basicConfig(level=logging.INFO)
+    load_all_scripts()
+    get_collection().query(query_texts=["warm up"], n_results=1)
