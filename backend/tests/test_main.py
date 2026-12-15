@@ -86,14 +86,14 @@ class TestMoodboard:
         assert resp.status_code == 200
         assert resp.json()["caption"] == "ACT 2 — ESCALATE"
 
-    def test_returns_empty_image_url_when_pollinations_fetch_fails_both_attempts(self, mocker):
+    def test_returns_image_url_without_fetching_it(self, mocker):
         mocker.patch("main.db.get_project", return_value={"story_idea": "A story", "tone": 50})
-        mocker.patch("requests.get", side_effect=RuntimeError("network error"))
+        fetch = mocker.patch("requests.get")
 
         resp = client.post("/api/moodboard", json={"project_id": "p1", "act": 1})
 
-        assert resp.status_code == 200
-        assert resp.json()["image_url"] == ""
+        assert resp.json()["image_url"].startswith("https://image.pollinations.ai/prompt/")
+        fetch.assert_not_called()
 
 
 @pytest.mark.asyncio
@@ -132,40 +132,6 @@ async def test_cbfc_request_is_not_blocked_by_a_slow_character_portrait_fetch(mo
     assert portraits_elapsed >= 0.25  # ~0.3s expected; small tolerance for scheduler jitter
     # Before the fix this also took ~0.3s, stuck behind the blocking call on
     # the same event loop thread.
-    assert cbfc_elapsed < 0.2
-
-
-@pytest.mark.asyncio
-async def test_cbfc_request_is_not_blocked_by_a_slow_moodboard_fetch(mocker):
-    """Regression test (covers: /debug fix for moodboard_pipeline, the sibling
-    of the character-portraits bug — same blocking requests.get() pattern)."""
-
-    def slow_get(url, timeout=45):
-        time.sleep(0.3)
-        return FakePollinationsResponse()
-
-    mocker.patch("requests.get", side_effect=slow_get)
-    mocker.patch("main.db.get_project", return_value={
-        "story_idea": "A story", "tone": 50,
-        "screenplay": "INT. HOUSE - DAY\n\nSome action.\n",
-        "genre": "Thriller",
-    })
-
-    async def timed(coro):
-        start = time.monotonic()
-        resp = await coro
-        return resp, time.monotonic() - start
-
-    transport = httpx.ASGITransport(app=main.app)
-    async with httpx.AsyncClient(transport=transport, base_url="http://test") as async_client:
-        (mood_resp, mood_elapsed), (cbfc_resp, cbfc_elapsed) = await asyncio.gather(
-            timed(async_client.post("/api/moodboard", json={"project_id": "p1", "act": 1})),
-            timed(async_client.post("/api/cbfc", json={"project_id": "p1"})),
-        )
-
-    assert mood_resp.status_code == 200
-    assert cbfc_resp.status_code == 200
-    assert mood_elapsed >= 0.25  # ~0.3s expected; small tolerance for scheduler jitter
     assert cbfc_elapsed < 0.2
 
 

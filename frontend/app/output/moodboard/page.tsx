@@ -1,5 +1,6 @@
 "use client";
 
+import SlowImage from "@/components/SlowImage";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
@@ -29,12 +30,7 @@ export default function MoodboardPage() {
     <div key={`act-${i}`} className="w-full h-full flex flex-col relative overflow-hidden bg-bg-surface rounded-xl">
       {/* Image */}
       <div className="flex-1 relative">
-        <img
-          src={mood.image_url}
-          alt={mood.caption}
-          className="w-full h-full object-cover"
-          loading="lazy"
-        />
+        <SlowImage src={mood.image_url} alt={mood.caption} className="w-full h-full object-cover" />
         {/* Overlay gradient */}
         <div
           className="absolute inset-0"

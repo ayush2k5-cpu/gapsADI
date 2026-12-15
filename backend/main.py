@@ -423,21 +423,11 @@ async def analyze_pipeline(request: AnalyzeRequest) -> JSONResponse:
 
 @app.post("/api/moodboard")
 async def moodboard_pipeline(request: MoodboardRequest) -> JSONResponse:
-    """Return a base64-encoded moodboard image and caption for the requested act.
+    """Return the moodboard image URL and caption for the requested act.
 
-    Fetches the Pollinations.ai image server-side and returns it as a base64
-    data URL so the browser never has to make a cross-origin image request.
-
-    Args:
-        request: MoodboardRequest with project_id and act (1, 2, or 3).
-
-    Returns:
-        JSONResponse with image_url (base64 data URL or empty string) and caption.
-        Never blocks — always returns something.
+    The browser loads the image itself: the free image service limits requests
+    per network, and a hosting server shares its network with many others.
     """
-    import base64 as _b64
-    import requests as _req
-
     _ACT_LABELS: dict[int, str] = {1: "ACT 1 — ESTABLISH", 2: "ACT 2 — ESCALATE", 3: "ACT 3 — RESOLVE"}
 
     project: dict | None = None
@@ -468,40 +458,9 @@ async def moodboard_pipeline(request: MoodboardRequest) -> JSONResponse:
             f"?width=1024&height=576&nologo=true&seed={request.act}"
         )
 
-    def _fetch_moodboard_image() -> str:
-        # Runs off the event loop via asyncio.to_thread — requests.get() blocks otherwise.
-        for attempt in range(2):  # 2 attempts — Pollinations can be slow on first call
-            try:
-                logger.info(
-                    "moodboard_pipeline: fetching act=%d attempt=%d from %s",
-                    request.act, attempt + 1, pollinations_url[:80]
-                )
-                img_resp = _req.get(pollinations_url, timeout=45)
-                if img_resp.ok and img_resp.content:
-                    content_type = img_resp.headers.get("Content-Type", "image/jpeg").split(";")[0].strip()
-                    encoded = _b64.b64encode(img_resp.content).decode("utf-8")
-                    logger.info(
-                        "moodboard_pipeline: act=%d fetched OK (%d bytes)", request.act, len(img_resp.content)
-                    )
-                    return f"data:{content_type};base64,{encoded}"
-                else:
-                    logger.warning(
-                        "moodboard_pipeline: Pollinations HTTP %d for act=%d attempt=%d",
-                        img_resp.status_code, request.act, attempt + 1
-                    )
-            except Exception as fetch_exc:
-                logger.error(
-                    "moodboard_pipeline: fetch failed act=%d attempt=%d: %s",
-                    request.act, attempt + 1, fetch_exc
-                )
-        return ""
-
-    # Fetch image server-side and return as base64 data URL
-    image_data_url: str = await asyncio.to_thread(_fetch_moodboard_image)
-
     caption: str = _ACT_LABELS.get(request.act, f"ACT {request.act} — VISUAL DIRECTION")
 
-    return JSONResponse(content={"image_url": image_data_url, "caption": caption})
+    return JSONResponse(content={"image_url": pollinations_url, "caption": caption})
 
 
 # ---------------------------------------------------------------------------
