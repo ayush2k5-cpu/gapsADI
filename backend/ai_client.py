@@ -400,6 +400,13 @@ def translate_screenplay_sarvam(screenplay: str, target_language: str) -> str:
     raise RuntimeError(f"SARVAM_RATE_LIMIT: all Sarvam keys exhausted. Last error: {last_exc}")
 
 
+_TRANSLATE_SYSTEM: str = (
+    "You translate screenplay dialogue. Replace only the spoken dialogue lines with "
+    "the target language. Keep scene headings, action lines, character names and "
+    "formatting exactly as they are. Return only the screenplay."
+)
+
+
 def translate_screenplay_groq(screenplay: str, target_language: str) -> str:
     """Regenerate screenplay dialogue via Groq (fallback if Sarvam unavailable).
 

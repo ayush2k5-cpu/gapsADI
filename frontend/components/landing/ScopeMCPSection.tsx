@@ -107,15 +107,15 @@ export default function ScopeMCPSection() {
               className="text-[#8B7355] text-xs tracking-widest mb-3"
               style={{ fontFamily: 'Bebas Neue' }}
             >
-              INSTALL GAPS-ADI MCP
+              RUN GAPS-ADI MCP
             </p>
 
             <code className="text-[#F06820] text-sm font-mono block mb-2">
-              npx gaps-adi-mcp init
+              python backend/mcp_server.py
             </code>
 
             <p className="text-[#8B7355] text-xs font-mono opacity-60">
-              # MCP server coming soon
+              # local MCP server (FastMCP)
             </p>
           </div>
         </div>
@@ -124,7 +124,7 @@ export default function ScopeMCPSection() {
       {/* Bottom — GitHub CTA */}
       <div className="mt-16 text-center">
         <a
-          href="#"
+          href="https://github.com/ayush2k5-cpu/gapsADI"
           target="_blank"
           rel="noopener noreferrer"
           className="inline-block bg-transparent border border-[#E8E3DC] text-[#E8E3DC] px-8 py-3 rounded-sm tracking-widest text-base transition-colors duration-200 hover:bg-[#E8E3DC] hover:text-[#0F0D0B]"
