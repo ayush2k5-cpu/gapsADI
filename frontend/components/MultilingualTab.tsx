@@ -48,7 +48,7 @@ export default function MultilingualTab({
             }
         } catch (err) {
             console.error(err);
-            setTranslateError("Translation failed — please try again");
+            setTranslateError(err instanceof Error && err.name === "RateLimitError" ? err.message : "Translation failed — please try again");
         } finally {
             setIsLoading(false);
         }

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { generateScreenplay, analyzeScreenplay, getMoodboard } from "@/lib/api";
+import { useServerWaking, WAKING_MESSAGE } from "@/lib/server";
 
 const STEPS = [
     "STRUCTURING YOUR NARRATIVE...",
@@ -18,6 +19,7 @@ export default function Loading() {
     const [currentStep, setCurrentStep] = useState(0);
     const [error, setError] = useState<string | null>(null);
     const hasStarted = useRef(false);
+    const waking = useServerWaking();
 
     useEffect(() => {
         // Guards against React Strict Mode's dev-only double-invoke of this
@@ -90,7 +92,7 @@ export default function Loading() {
             </motion.div>
 
             {/* Status Text */}
-            <div className="mt-[32px] h-[24px]">
+            <div className="mt-[32px] min-h-[24px] px-6 text-center">
                 <AnimatePresence mode="wait">
                     {error ? (
                         <motion.div
@@ -126,6 +128,12 @@ export default function Loading() {
                         />
                     ))}
                 </div>
+            )}
+
+            {waking && !error && (
+                <p role="status" className="mt-[16px] px-6 text-center font-ui text-[12px] text-text-muted">
+                    {WAKING_MESSAGE}
+                </p>
             )}
 
             {/* Attribution */}

@@ -19,7 +19,7 @@ const STEPS: Step[] = [
   },
   {
     title: "AD INTELLIGENCE RUNS",
-    description: "Cast. Budget. Locations. Tension mapped.",
+    description: "Pacing. Balance. Tension mapped.",
   },
   {
     title: "VISUAL WORLD BUILT",

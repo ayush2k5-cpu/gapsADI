@@ -174,11 +174,11 @@ const MENU_ITEMS: InfiniteMenuItem[] = [
   },
   {
     image: "https://picsum.photos/400/400?random=8",
-    label: "GEMINI",
+    label: "GROQ",
     href: "#built-on",
     icon: <IconGemini />,
     color: "#8B7355",
-    description: "Google Gemini 2.0 Flash",
+    description: "Groq LLM inference",
   },
   {
     image: "https://picsum.photos/400/400?random=9",

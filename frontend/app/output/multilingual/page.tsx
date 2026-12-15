@@ -40,8 +40,8 @@ export default function MultilingualPage() {
     try {
       const res = await translateScreenplay({ project_id: projectId, target_language: targetLanguage });
       setTranslatedScript(res.translated_screenplay);
-    } catch {
-      setError("Translation failed. Sarvam AI may be unavailable.");
+    } catch (err) {
+      setError(err instanceof Error && err.name === "RateLimitError" ? err.message : "Translation failed. Sarvam AI may be unavailable.");
       setTranslatedScript(null);
     } finally {
       setIsLoading(false);

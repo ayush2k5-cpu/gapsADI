@@ -7,11 +7,20 @@ import {
     CBFCRequest, CBFCResponse,
     CharacterPortraitsResponse
 } from "./types";
+import { API_URL } from "./server";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+const request = async (path: string, init: RequestInit): Promise<Response> => {
+    const res = await fetch(`${API_URL}${path}`, init);
+    if (res.status === 429) {
+        const error = new Error("Too many requests right now. Please wait about a minute and try again.");
+        error.name = "RateLimitError";
+        throw error;
+    }
+    return res;
+};
 
 export const generateScreenplay = async (payload: GenerateRequest): Promise<GenerateResponse> => {
-    const res = await fetch(`${API_URL}/api/generate`, {
+    const res = await request(`/api/generate`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)
@@ -24,7 +33,7 @@ export const generateScreenplay = async (payload: GenerateRequest): Promise<Gene
 };
 
 export const analyzeScreenplay = async (payload: AnalyzeRequest): Promise<AnalyzeResponse> => {
-    const res = await fetch(`${API_URL}/api/analyze`, {
+    const res = await request(`/api/analyze`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)
@@ -37,7 +46,7 @@ export const analyzeScreenplay = async (payload: AnalyzeRequest): Promise<Analyz
 };
 
 export const getMoodboard = async (payload: MoodboardRequest): Promise<MoodboardResponse> => {
-    const res = await fetch(`${API_URL}/api/moodboard`, {
+    const res = await request(`/api/moodboard`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)
@@ -50,7 +59,7 @@ export const getMoodboard = async (payload: MoodboardRequest): Promise<Moodboard
 };
 
 export const translateScreenplay = async (payload: TranslateRequest): Promise<TranslateResponse> => {
-    const res = await fetch(`${API_URL}/api/translate`, {
+    const res = await request(`/api/translate`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)
@@ -70,7 +79,7 @@ export const exportScreenplay = async (payload: ExportRequest): Promise<Blob> =>
         formData.append("screenplay_override", payload.screenplay_override);
     }
 
-    const res = await fetch(`${API_URL}/api/export`, {
+    const res = await request(`/api/export`, {
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
         body: formData.toString()
@@ -80,7 +89,7 @@ export const exportScreenplay = async (payload: ExportRequest): Promise<Blob> =>
 };
 
 export const getCBFCRating = async (payload: CBFCRequest): Promise<CBFCResponse> => {
-    const res = await fetch(`${API_URL}/api/cbfc`, {
+    const res = await request(`/api/cbfc`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)
@@ -90,7 +99,7 @@ export const getCBFCRating = async (payload: CBFCRequest): Promise<CBFCResponse>
 };
 
 export const getCharacterPortraits = async (projectId: string, tone: number): Promise<CharacterPortraitsResponse> => {
-    const res = await fetch(`${API_URL}/api/character-portraits`, {
+    const res = await request(`/api/character-portraits`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ project_id: projectId, tone })

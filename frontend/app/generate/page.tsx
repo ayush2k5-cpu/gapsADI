@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion, useAnimationControls } from "framer-motion";
 import { ChevronDown } from "lucide-react";
+import { useServerWaking, WAKING_MESSAGE } from "@/lib/server";
 
 // ─── Color constants from reference (dark-adapted) ─────────────────
 const CRIMSON = "#9B1515";
@@ -163,6 +164,7 @@ function Particle({ delay, x, size }: { delay: number; x: number; size: number }
 // ─── Generate Page (Story Input) ───────────────────────────────────
 export default function GeneratePage() {
   const router = useRouter();
+  const waking = useServerWaking();
   const armControls = useAnimationControls();
   const boardControls = useAnimationControls();
   const [idea, setIdea] = useState("");
@@ -430,6 +432,11 @@ export default function GeneratePage() {
         <p className="text-center font-ui text-[10px] text-text-muted mt-3 tracking-widest uppercase">
           Generates in ~30 seconds · Screenplay + AD Analysis + Moodboard
         </p>
+        {waking && (
+          <p role="status" className="text-center font-ui text-[12px] text-text-primary mt-3">
+            {WAKING_MESSAGE}
+          </p>
+        )}
       </motion.main>
     </div>
   );

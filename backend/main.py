@@ -8,6 +8,7 @@ import io
 import json
 import logging
 import os
+import time
 import uuid
 
 from dotenv import load_dotenv
@@ -18,18 +19,71 @@ import ai_client
 import mock_data
 import moodboard as moodboard_module
 from ad_intelligence import build_analysis_prompt
-from fastapi import FastAPI, Form
+from fastapi import FastAPI, Form, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, StreamingResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 logging.basicConfig(level=logging.INFO)
 logger: logging.Logger = logging.getLogger(__name__)
 
 app = FastAPI(title="Scriptoria API")
+# Per-IP limit on the endpoints that spend LLM credit. In memory, so it assumes
+# a single server process.
+_LIMITED_PATHS: frozenset[str] = frozenset({"/api/generate", "/api/analyze", "/api/translate"})
+_RATE_LIMIT: int = 10
+_RATE_WINDOW: float = 60.0
+_hits: dict[str, list[float]] = {}
+
+
+def _client_ip(request: Request) -> str:
+    """Return the caller's IP, reading proxy headers only when running on Render.
+
+    CF-Connecting-IP is overwritten at Render's edge. The fallback is the last
+    X-Forwarded-For entry: earlier entries can be forged by the caller.
+    """
+    if os.getenv("RENDER"):
+        forwarded: str = (
+            request.headers.get("cf-connecting-ip")
+            or request.headers.get("x-forwarded-for", "").split(",")[-1]
+        ).strip()
+        if forwarded:
+            return forwarded
+    return request.client.host if request.client else "unknown"
+
+
+@app.middleware("http")
+async def rate_limit(request: Request, call_next):
+    """Reject callers who exceed _RATE_LIMIT requests per _RATE_WINDOW seconds."""
+    if request.method == "POST" and request.url.path in _LIMITED_PATHS:
+        now: float = time.monotonic()
+        # Drop idle callers so the table cannot grow without bound.
+        for ip in [k for k, v in _hits.items() if now - v[-1] >= _RATE_WINDOW]:
+            del _hits[ip]
+        ip = _client_ip(request)
+        recent: list[float] = [t for t in _hits.get(ip, []) if now - t < _RATE_WINDOW]
+        if len(recent) >= _RATE_LIMIT:
+            return JSONResponse(
+                status_code=429,
+                content={
+                    "error": True,
+                    "code": "RATE_LIMITED",
+                    "message": "Too many requests — please wait a minute and try again.",
+                },
+                headers={"Retry-After": str(int(_RATE_WINDOW))},
+            )
+        _hits[ip] = recent + [now]
+    return await call_next(request)
+
+
+# Added after the rate limiter so CORS headers are also set on 429 responses.
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000"],
+    allow_origins=[
+        origin.strip().rstrip("/")
+        for origin in os.getenv("ALLOWED_ORIGINS", "http://localhost:3000").split(",")
+        if origin.strip()
+    ],
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -58,8 +112,8 @@ async def startup() -> None:
 
 class GenerateRequest(BaseModel):
     story_idea: str
-    genre: str
-    language: str
+    genre: str = Field(max_length=40)
+    language: str = Field(max_length=40)
     tone: int
 
 
@@ -74,7 +128,7 @@ class MoodboardRequest(BaseModel):
 
 class TranslateRequest(BaseModel):
     project_id: str
-    target_language: str
+    target_language: str = Field(max_length=40)
 
 
 # ---------------------------------------------------------------------------
@@ -542,7 +596,7 @@ import exporter
 async def export_pipeline(
     project_id: str = Form(...),
     format: str = Form(...),
-    screenplay_override: str = Form(default=""),
+    screenplay_override: str = Form(default="", max_length=50_000),
 ) -> StreamingResponse | JSONResponse:
     """Export the screenplay for project_id as PDF, DOCX, or TXT.
 

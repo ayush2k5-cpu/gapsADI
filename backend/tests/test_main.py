@@ -182,3 +182,22 @@ def test_running_main_as_a_script_starts_uvicorn_on_port_8000(mocker):
     mock_run.assert_called_once()
     _, kwargs = mock_run.call_args
     assert kwargs.get("port") == 8000
+
+
+class TestRateLimit:
+    BODY = {"story_idea": "too short", "genre": "Thriller", "language": "English", "tone": 50}
+
+    def test_blocks_the_eleventh_call_and_ignores_forged_forwarded_entries(self, monkeypatch):
+        monkeypatch.setenv("RENDER", "true")
+        main._hits.clear()
+        codes = [
+            client.post(
+                "/api/generate", json=self.BODY,
+                headers={"X-Forwarded-For": f"10.0.0.{i}, 203.0.113.9"},
+            ).status_code
+            for i in range(11)
+        ]
+        assert codes == [400] * 10 + [429]
+        other = client.post("/api/generate", json=self.BODY, headers={"X-Forwarded-For": "198.51.100.7"})
+        assert other.status_code == 400
+        main._hits.clear()
